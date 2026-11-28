@@ -80,3 +80,11 @@ and verification evidence (CI logs, since no local toolchain).
   + flutter test + cargo clippy -D warnings + cargo test.
 - 2026-11-27 (test fix): parseBdtToMinor now rejects "." and "-." (no digits) instead of
   returning 0 — the "rejects invalid input" test passes; full suite 13/13 green.
+- 2026-11-27 (l10n robustness): CI still failed with gen_localizations because repo-side stale
+  files survive zip uploads (same-name overwrite only). Tree now SHIPS a working localization
+  setup so any repo state builds: flutter.generate=true, l10n.yaml with modern non-synthetic
+  config (synthetic-package support was REMOVED in Flutter 3.50.1 — verified locally),
+  app_en.arb + app_bn.arb (en template + bn, matching keys). Verified: gen-l10n emits 3 files
+  into lib/l10n/gen (gitignored), analyze --no-fatal-infos clean, 13/13 tests pass.
+  IMPORTANT: stale test files in the repo (backup_repository_test.dart, widget_test.dart)
+  must be DELETED repo-side; zip upload alone cannot remove them.
