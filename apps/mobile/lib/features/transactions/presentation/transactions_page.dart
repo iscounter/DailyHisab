@@ -30,6 +30,7 @@ class TransactionsPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-transactions',
         onPressed: () => _openSheet(
           context,
           ref,
@@ -244,12 +245,14 @@ class _AddTxnSheet extends ConsumerStatefulWidget {
 
 class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
   late TxnKind _kind;
-  late String _fromAccountId;
-  late String _toAccountId;
+  String? _fromAccountId;
+  String? _toAccountId;
   String? _categoryId;
   final _amountCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
-  late DateTime _date;
+  // Initialized eagerly: the add branch never set it, so reading it in build
+  // threw LateInitializationError — the red screen on every "Add transaction".
+  DateTime _date = DateTime.now();
 
   bool get _isEdit => widget.existing != null;
 
@@ -259,20 +262,30 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
     final e = widget.existing;
     if (e != null) {
       _kind = e.kind;
-      _fromAccountId = e.fromAccountId ?? widget.accounts.first.id;
-      _toAccountId = e.toAccountId ??
-          (widget.accounts.length > 1 ? widget.accounts[1].id : widget.accounts.first.id);
+      _fromAccountId = _validAccountId(e.fromAccountId) ?? _pickAccountId(0);
+      _toAccountId = _validAccountId(e.toAccountId) ??
+          _pickAccountId(widget.accounts.length > 1 ? 1 : 0);
       _categoryId = e.categoryId;
       _date = e.occurredAt;
       _amountCtrl.text = minorToBdtInput(e.amountMinor);
       _noteCtrl.text = e.note;
     } else {
       _kind = TxnKind.expense;
-      _fromAccountId = widget.accounts.first.id;
-      _toAccountId = widget.accounts.length > 1 ? widget.accounts[1].id : widget.accounts.first.id;
+      _fromAccountId = _pickAccountId(0);
+      _toAccountId = _pickAccountId(widget.accounts.length > 1 ? 1 : 0);
       _pickDefaultCategory();
     }
   }
+
+  /// Id at [index] if present, else null. Never calls `.first` on a possibly
+  /// empty account list (that was a red-screen crash on fresh installs).
+  String? _pickAccountId(int index) =>
+      widget.accounts.length > index ? widget.accounts[index].id : null;
+
+  /// Nulls out ids that are not in the active account list (archived or
+  /// deleted), so dropdown initial values are always among the items.
+  String? _validAccountId(String? id) =>
+      id != null && widget.accounts.any((a) => a.id == id) ? id : null;
 
   void _pickDefaultCategory() {
     if (_kind == TxnKind.transfer) {
@@ -296,6 +309,16 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
     final wantCat =
         _kind == TxnKind.income ? CategoryKind.income : CategoryKind.expense;
     final filteredCats = widget.categories.where((c) => c.kind == wantCat).toList();
+
+    if (widget.accounts.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          'Add an account first (Accounts tab), then come back to add transactions.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.only(
@@ -427,6 +450,18 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
         );
         return;
       }
+    }
+    if (_kind != TxnKind.income && _fromAccountId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select a source account')),
+      );
+      return;
+    }
+    if (_kind != TxnKind.expense && _toAccountId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select a destination account')),
+      );
+      return;
     }
 
     String? effectiveCategory;

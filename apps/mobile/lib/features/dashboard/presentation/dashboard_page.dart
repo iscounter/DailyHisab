@@ -33,6 +33,7 @@ class DashboardPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-dashboard',
         onPressed: () => context.go('/transactions'),
         icon: const Icon(Icons.add),
         label: const Text('Add'),

@@ -88,3 +88,17 @@ and verification evidence (CI logs, since no local toolchain).
   into lib/l10n/gen (gitignored), analyze --no-fatal-infos clean, 13/13 tests pass.
   IMPORTANT: stale test files in the repo (backup_repository_test.dart, widget_test.dart)
   must be DELETED repo-side; zip upload alone cannot remove them.
+- 2026-11-27 (red-screen fixes): three real UI bugs found by a new full-app widget flow
+  test (test/empty_state_flows_test.dart drives every tab + every add flow on an empty DB):
+  (1) _AddTxnSheet._date was a late field never initialized on the add path ->
+  LateInitializationError red screen on every "Add transaction"; now DateTime.now() at the field.
+  (2) Account/category/budget/savings dialogs disposed their TextEditingControllers right after
+  showDialog resolved — during the pop exit animation the dialog still rebuilds -> "used after
+  being disposed" red screen on close; dispose calls removed (collected with the dialog) and
+  dialog content wrapped in SingleChildScrollView (was overflowing ~99k px in the layout pass).
+  (3) All six FABs shared the default hero tag -> "multiple heroes" exception when pushing /savings
+  (IndexedStack keeps every branch alive); each FAB now has a unique heroTag. Also hardened the
+  transaction sheet: account ids from old/archived data are validated against the active account
+  list before use (dropdown assertions), accounts list empty shows a friendly message, and null
+  account ids are rejected with a SnackBar. Verified: analyze clean, 14/14 tests (incl. the full
+  UI flow), cargo clippy -D warnings + tests green.

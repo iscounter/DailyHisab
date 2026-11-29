@@ -22,6 +22,7 @@ class BudgetsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Budgets')),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-budgets',
         onPressed: () => _addBudget(context, ref, db, my),
         child: const Icon(Icons.add),
       ),
@@ -99,7 +100,8 @@ class BudgetsPage extends ConsumerWidget {
       builder: (ctx) {
         return AlertDialog(
           title: const Text('Add budget'),
-          content: Column(
+          content: SingleChildScrollView(
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
@@ -112,6 +114,7 @@ class BudgetsPage extends ConsumerWidget {
                 decoration: const InputDecoration(labelText: 'Limit (BDT)'),
               ),
             ],
+            ),
           ),
           actions: [
             TextButton(
@@ -145,7 +148,6 @@ class BudgetsPage extends ConsumerWidget {
         );
       },
     );
-    nameCtrl.dispose();
-    limitCtrl.dispose();
+    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 }

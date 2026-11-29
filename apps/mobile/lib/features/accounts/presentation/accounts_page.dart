@@ -15,6 +15,7 @@ class AccountsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Accounts')),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-accounts',
         onPressed: () => _showAdd(context, ref),
         child: const Icon(Icons.add),
       ),
@@ -71,7 +72,8 @@ class AccountsPage extends ConsumerWidget {
           builder: (ctx, setS) {
             return AlertDialog(
               title: const Text('Add account'),
-              content: Column(
+              content: SingleChildScrollView(
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
@@ -94,6 +96,7 @@ class AccountsPage extends ConsumerWidget {
                     decoration: const InputDecoration(labelText: 'Opening balance (BDT)'),
                   ),
                 ],
+                ),
               ),
               actions: [
                 TextButton(
@@ -129,7 +132,8 @@ class AccountsPage extends ConsumerWidget {
         );
       },
     );
-    nameCtrl.dispose();
-    openingCtrl.dispose();
+    // NOTE: no dispose() here — showDialog's future resolves when the pop
+    // starts; disposing before the exit animation finishes throws
+    // "controller used after being disposed" (red screen in debug builds).
   }
 }

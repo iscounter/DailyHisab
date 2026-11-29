@@ -13,6 +13,7 @@ class CategoriesPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Categories')),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-categories',
         onPressed: () => _showAdd(context, ref),
         child: const Icon(Icons.add),
       ),
@@ -58,7 +59,8 @@ class CategoriesPage extends ConsumerWidget {
           builder: (ctx, setS) {
             return AlertDialog(
               title: const Text('Add category'),
-              content: Column(
+              content: SingleChildScrollView(
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
@@ -75,6 +77,7 @@ class CategoriesPage extends ConsumerWidget {
                     onChanged: (v) => setS(() => kind = v ?? CategoryKind.expense),
                   ),
                 ],
+                ),
               ),
               actions: [
                 TextButton(
@@ -96,6 +99,6 @@ class CategoriesPage extends ConsumerWidget {
         );
       },
     );
-    nameCtrl.dispose();
+    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 }

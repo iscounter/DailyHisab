@@ -14,6 +14,7 @@ class SavingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Savings Goals')),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'fab-savings',
         onPressed: () => _addGoal(context, ref),
         child: const Icon(Icons.add),
       ),
@@ -106,7 +107,8 @@ class SavingsPage extends ConsumerWidget {
       builder: (ctx) {
         return AlertDialog(
           title: const Text('New savings goal'),
-          content: Column(
+          content: SingleChildScrollView(
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
@@ -119,6 +121,7 @@ class SavingsPage extends ConsumerWidget {
                 decoration: const InputDecoration(labelText: 'Target (BDT)'),
               ),
             ],
+            ),
           ),
           actions: [
             TextButton(
@@ -146,8 +149,7 @@ class SavingsPage extends ConsumerWidget {
         );
       },
     );
-    nameCtrl.dispose();
-    targetCtrl.dispose();
+    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 
   Future<void> _addMoney(BuildContext context, WidgetRef ref, SavingsGoal goal) async {
@@ -187,6 +189,6 @@ class SavingsPage extends ConsumerWidget {
         );
       },
     );
-    ctrl.dispose();
+    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 }
