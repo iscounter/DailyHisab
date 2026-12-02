@@ -100,8 +100,7 @@ class BudgetsPage extends ConsumerWidget {
       builder: (ctx) {
         return AlertDialog(
           title: const Text('বাজেট যোগ করুন'),
-          content: SingleChildScrollView(
-            child: Column(
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
@@ -114,7 +113,6 @@ class BudgetsPage extends ConsumerWidget {
                 decoration: const InputDecoration(labelText: 'সীমা (৳)'),
               ),
             ],
-            ),
           ),
           actions: [
             TextButton(
@@ -148,6 +146,8 @@ class BudgetsPage extends ConsumerWidget {
         );
       },
     );
-    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 }
+    // NOTE: no dispose() here — showDialog's future resolves when the pop
+    // starts; disposing before the exit animation finishes throws
+    // "controller used after being disposed" (red screen in debug builds).

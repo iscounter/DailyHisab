@@ -36,44 +36,108 @@ class AccountsPage extends ConsumerWidget {
       ),
       body: accounts.when(
         data: (list) {
-          if (list.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
+          final archivedAsync = ref.watch(archivedAccountsStreamProvider);
+          final archived = archivedAsync.valueOrNull ?? const <Account>[];
+          final children = <Widget>[
+            if (list.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                 child: Text('কোনো অ্যাকাউন্ট নেই। ক্যাশ, ব্যাংক বা ওয়ালেট যোগ করুন।'),
+              )
+            else
+              ...list.map(
+                (a) => Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.account_balance_wallet_outlined),
+                    title: Text(a.name),
+                    subtitle: Text(
+                      '${_kindLabel(a.kind)} • ব্যালেন্স ${formatBdtMinor(balances.valueOrNull?[a.id] ?? a.openingBalanceMinor)}',
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'সংরক্ষণাগার',
+                      icon: const Icon(Icons.archive_outlined),
+                      onPressed: () => _confirmArchive(context, ref, a),
+                    ),
+                  ),
+                ),
               ),
-            );
+          ];
+          if (archived.isNotEmpty) {
+            children
+              ..add(const SizedBox(height: 16))
+              ..add(Text(
+                'সংরক্ষিত অ্যাকাউন্ট (${archived.length} টি)',
+                style: Theme.of(context).textTheme.titleSmall,
+              ))
+              ..add(Text(
+                'এগুলো মোট ব্যালেন্সে ধরা হয় না; পুরোনো লেনদেনের ইতিহাস ঠিক থাকে।',
+                style: Theme.of(context).textTheme.bodySmall,
+              ))
+              ..addAll(archived.map(
+                (a) => Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: Text(a.name),
+                    subtitle: Text('${_kindLabel(a.kind)} • সংরক্ষিত'),
+                    trailing: IconButton(
+                      tooltip: 'ফিরিয়ে আনুন',
+                      icon: const Icon(Icons.unarchive_outlined),
+                      onPressed: () async {
+                        await ref
+                            .read(accountsRepositoryProvider)
+                            .unarchive(a.id);
+                        ref.invalidate(totalBalanceProvider);
+                        ref.invalidate(accountBalancesProvider);
+                      },
+                    ),
+                  ),
+                ),
+              ));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
-            itemCount: list.length,
+            itemCount: children.length,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, i) {
-              final a = list[i];
-              return Card(
-                child: ListTile(
-                  leading: const Icon(Icons.account_balance_wallet_outlined),
-                  title: Text(a.name),
-                  subtitle: Text(
-                    '${_kindLabel(a.kind)} • ব্যালেন্স ${formatBdtMinor(balances.valueOrNull?[a.id] ?? a.openingBalanceMinor)}',
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.archive_outlined),
-                    onPressed: () async {
-                      await ref.read(accountsRepositoryProvider).archive(a.id);
-                      ref.invalidate(totalBalanceProvider);
-                      ref.invalidate(accountBalancesProvider);
-                    },
-                  ),
-                ),
-              );
-            },
+            itemBuilder: (context, i) => children[i],
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('সমস্যা: $e')),
       ),
     );
+  }
+
+  /// Archive needs a confirmation: it silently removes the account from the
+  /// total balance, which surprised users in testing.
+  Future<void> _confirmArchive(
+    BuildContext context,
+    WidgetRef ref,
+    Account a,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('সংরক্ষণাগারে পাঠাবেন?'),
+        content: Text(
+          '"${a.name}" মোট ব্যালেন্স থেকে বাদ যাবে, কিন্তু লেনদেনের ইতিহাস ঠিক থাকবে। পরে অ্যাকাউন্ট পেজ থেকে আবার ফিরিয়ে আনতে পারবেন।',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('বাতিল'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('সংরক্ষণাগার'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await ref.read(accountsRepositoryProvider).archive(a.id);
+      ref.invalidate(totalBalanceProvider);
+      ref.invalidate(accountBalancesProvider);
+    }
   }
 
   Future<void> _showAdd(BuildContext context, WidgetRef ref) async {

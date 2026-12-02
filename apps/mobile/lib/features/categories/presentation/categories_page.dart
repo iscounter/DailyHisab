@@ -59,8 +59,7 @@ class CategoriesPage extends ConsumerWidget {
           builder: (ctx, setS) {
             return AlertDialog(
               title: const Text('খাত যোগ করুন'),
-              content: SingleChildScrollView(
-                child: Column(
+              content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
@@ -77,7 +76,6 @@ class CategoriesPage extends ConsumerWidget {
                     onChanged: (v) => setS(() => kind = v ?? CategoryKind.expense),
                   ),
                 ],
-                ),
               ),
               actions: [
                 TextButton(
@@ -99,6 +97,8 @@ class CategoriesPage extends ConsumerWidget {
         );
       },
     );
-    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 }
+    // NOTE: no dispose() here — showDialog's future resolves when the pop
+    // starts; disposing before the exit animation finishes throws
+    // "controller used after being disposed" (red screen in debug builds).

@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-#[derive(Debug, PartialEq, Eq, Error)]
+#[derive(Debug, Error, PartialEq, Eq)]
 pub enum CoreError {
     #[error("invalid amount")]
     InvalidAmount,

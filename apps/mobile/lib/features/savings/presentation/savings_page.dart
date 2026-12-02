@@ -107,8 +107,7 @@ class SavingsPage extends ConsumerWidget {
       builder: (ctx) {
         return AlertDialog(
           title: const Text('নতুন সঞ্চয়ের লক্ষ্য'),
-          content: SingleChildScrollView(
-            child: Column(
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
@@ -121,7 +120,6 @@ class SavingsPage extends ConsumerWidget {
                 decoration: const InputDecoration(labelText: 'লক্ষ্য (৳)'),
               ),
             ],
-            ),
           ),
           actions: [
             TextButton(
@@ -149,7 +147,6 @@ class SavingsPage extends ConsumerWidget {
         );
       },
     );
-    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 
   Future<void> _addMoney(BuildContext context, WidgetRef ref, SavingsGoal goal) async {
@@ -189,6 +186,8 @@ class SavingsPage extends ConsumerWidget {
         );
       },
     );
-    // NOTE: no dispose() here — see accounts_page.dart for the reason.
   }
 }
+    // NOTE: no dispose() here — showDialog's future resolves when the pop
+    // starts; disposing before the exit animation finishes throws
+    // "controller used after being disposed" (red screen in debug builds).

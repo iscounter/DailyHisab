@@ -1,0 +1,12 @@
+# Generated and gradle-related files (kept out of git; the gradle wrapper
+# binaries are filled in by `flutter create` during CI builds).
+gradle-wrapper.jar
+gradlew
+gradlew.bat
+.gradle/
+local.properties
+build/
+captures/
+.cxx/
+*.iml
+.idea/
