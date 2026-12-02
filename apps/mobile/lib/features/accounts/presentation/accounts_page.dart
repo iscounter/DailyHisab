@@ -8,12 +8,27 @@ import '../../../data/drift/app_database.dart';
 class AccountsPage extends ConsumerWidget {
   const AccountsPage({super.key});
 
+  /// Bangla display name for an account kind (the old UI showed the raw
+  /// enum name like "cash", which Bangla users could not read).
+  String _kindLabel(AccountKind k) {
+    switch (k) {
+      case AccountKind.cash:
+        return 'ক্যাশ';
+      case AccountKind.bank:
+        return 'ব্যাংক';
+      case AccountKind.wallet:
+        return 'ওয়ালেট';
+      case AccountKind.other:
+        return 'অন্যান্য';
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountsStreamProvider);
     final balances = ref.watch(accountBalancesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Accounts')),
+      appBar: AppBar(title: const Text('অ্যাকাউন্ট')),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab-accounts',
         onPressed: () => _showAdd(context, ref),
@@ -25,7 +40,7 @@ class AccountsPage extends ConsumerWidget {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('No accounts yet. Add Cash, Bank, or Wallet.'),
+                child: Text('কোনো অ্যাকাউন্ট নেই। ক্যাশ, ব্যাংক বা ওয়ালেট যোগ করুন।'),
               ),
             );
           }
@@ -40,7 +55,7 @@ class AccountsPage extends ConsumerWidget {
                   leading: const Icon(Icons.account_balance_wallet_outlined),
                   title: Text(a.name),
                   subtitle: Text(
-                    '${a.kind.name} • balance ${formatBdtMinor(balances.valueOrNull?[a.id] ?? a.openingBalanceMinor)}',
+                    '${_kindLabel(a.kind)} • ব্যালেন্স ${formatBdtMinor(balances.valueOrNull?[a.id] ?? a.openingBalanceMinor)}',
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.archive_outlined),
@@ -56,7 +71,7 @@ class AccountsPage extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text('সমস্যা: $e')),
       ),
     );
   }
@@ -71,21 +86,21 @@ class AccountsPage extends ConsumerWidget {
         return StatefulBuilder(
           builder: (ctx, setS) {
             return AlertDialog(
-              title: const Text('Add account'),
+              title: const Text('অ্যাকাউন্ট যোগ করুন'),
               content: SingleChildScrollView(
                 child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Name', hintText: 'e.g. Cash, bKash'),
+                    decoration: const InputDecoration(labelText: 'নাম', hintText: 'যেমন ক্যাশ, বিকাশ'),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<AccountKind>(
                     initialValue: kind,
-                    decoration: const InputDecoration(labelText: 'Type'),
+                    decoration: const InputDecoration(labelText: 'ধরন'),
                     items: AccountKind.values
-                        .map((k) => DropdownMenuItem(value: k, child: Text(k.name)))
+                        .map((k) => DropdownMenuItem(value: k, child: Text(_kindLabel(k))))
                         .toList(),
                     onChanged: (v) => setS(() => kind = v ?? AccountKind.cash),
                   ),
@@ -93,7 +108,7 @@ class AccountsPage extends ConsumerWidget {
                   TextField(
                     controller: openingCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                    decoration: const InputDecoration(labelText: 'Opening balance (BDT)'),
+                    decoration: const InputDecoration(labelText: 'প্রাথমিক ব্যালেন্স (৳)'),
                   ),
                 ],
                 ),
@@ -101,7 +116,7 @@ class AccountsPage extends ConsumerWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
+                  child: const Text('বাতিল'),
                 ),
                 FilledButton(
                   onPressed: () async {
@@ -111,7 +126,7 @@ class AccountsPage extends ConsumerWidget {
                     final openingMinor = raw.isEmpty ? 0 : parseBdtToMinor(raw);
                     if (openingMinor == null) {
                       ScaffoldMessenger.of(ctx).showSnackBar(
-                        const SnackBar(content: Text('Invalid opening balance')),
+                        const SnackBar(content: Text('সঠিক প্রাথমিক ব্যালেন্স লিখুন')),
                       );
                       return;
                     }
@@ -124,7 +139,7 @@ class AccountsPage extends ConsumerWidget {
                     ref.invalidate(accountBalancesProvider);
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
-                  child: const Text('Save'),
+                  child: const Text('সেভ'),
                 ),
               ],
             );

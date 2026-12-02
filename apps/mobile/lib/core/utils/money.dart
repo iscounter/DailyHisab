@@ -52,8 +52,9 @@ int? parseBdtToMinor(String input) {
 
   final parts = s.split('.');
   if (parts.length > 2) return null;
-
-  // Require at least one digit: ".", "-." etc. are invalid, not zero.
+  // '.' or '-.' are not amounts — reject instead of silently parsing as 0.
+  if (parts[0].isEmpty && (parts.length == 1 || parts[1].isEmpty)) return null;
+  // '.' or '-.' are not amounts — reject instead of silently parsing as 0.
   if (parts[0].isEmpty && (parts.length == 1 || parts[1].isEmpty)) return null;
 
   final wholeStr = parts[0].isEmpty ? '0' : parts[0];

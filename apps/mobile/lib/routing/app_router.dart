@@ -10,6 +10,7 @@ import '../features/budgets/presentation/budgets_page.dart';
 import '../features/analytics/presentation/analytics_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/savings/presentation/savings_page.dart';
+import '../features/guide/presentation/guide_page.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -22,13 +23,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             selectedIndex: navigationShell.currentIndex,
             onDestinationSelected: navigationShell.goBranch,
             destinations: const [
-              NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Home'),
-              NavigationDestination(icon: Icon(Icons.swap_horiz), label: 'Txns'),
-              NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), label: 'Accounts'),
-              NavigationDestination(icon: Icon(Icons.category_outlined), label: 'Categories'),
-              NavigationDestination(icon: Icon(Icons.pie_chart_outline), label: 'Budgets'),
-              NavigationDestination(icon: Icon(Icons.insights_outlined), label: 'Analytics'),
-              NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Settings'),
+              NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'হোম'),
+              NavigationDestination(icon: Icon(Icons.swap_horiz), label: 'লেনদেন'),
+              NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), label: 'অ্যাকাউন্ট'),
+              NavigationDestination(icon: Icon(Icons.category_outlined), label: 'খাত'),
+              NavigationDestination(icon: Icon(Icons.pie_chart_outline), label: 'বাজেট'),
+              NavigationDestination(icon: Icon(Icons.insights_outlined), label: 'বিশ্লেষণ'),
+              NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'সেটিংস'),
             ],
           ),
         ),
@@ -43,6 +44,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/savings', builder: (_, __) => const SavingsPage()),
+      GoRoute(path: '/guide', builder: (_, __) => const GuidePage()),
     ],
   );
 });

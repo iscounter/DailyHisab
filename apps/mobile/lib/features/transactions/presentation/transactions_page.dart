@@ -20,10 +20,10 @@ class TransactionsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Transactions'),
+        title: const Text('লেনদেন'),
         actions: [
           IconButton(
-            tooltip: 'Export CSV',
+            tooltip: 'CSV এক্সপোর্ট',
             onPressed: () => _exportCsv(context, ref),
             icon: const Icon(Icons.download_outlined),
           ),
@@ -46,7 +46,7 @@ class TransactionsPage extends ConsumerWidget {
             child: TextField(
               onChanged: (v) => ref.read(transactionQueryProvider.notifier).state = v,
               decoration: const InputDecoration(
-                hintText: 'Search notes…',
+                hintText: 'নোট খুঁজুন…',
                 prefixIcon: Icon(Icons.search),
                 isDense: true,
               ),
@@ -58,26 +58,26 @@ class TransactionsPage extends ConsumerWidget {
               spacing: 8,
               children: [
                 FilterChip(
-                  label: const Text('All'),
+                  label: const Text('সব'),
                   selected: kindFilter == null,
                   onSelected: (_) => ref.read(transactionTypeFilterProvider.notifier).state = null,
                 ),
                 FilterChip(
-                  label: const Text('Income'),
+                  label: const Text('আয়'),
                   selected: kindFilter == TxnKind.income,
                   onSelected: (_) => ref
                       .read(transactionTypeFilterProvider.notifier)
                       .state = kindFilter == TxnKind.income ? null : TxnKind.income,
                 ),
                 FilterChip(
-                  label: const Text('Expense'),
+                  label: const Text('খরচ'),
                   selected: kindFilter == TxnKind.expense,
                   onSelected: (_) => ref
                       .read(transactionTypeFilterProvider.notifier)
                       .state = kindFilter == TxnKind.expense ? null : TxnKind.expense,
                 ),
                 FilterChip(
-                  label: const Text('Transfer'),
+                  label: const Text('ট্রান্সফার'),
                   selected: kindFilter == TxnKind.transfer,
                   onSelected: (_) => ref
                       .read(transactionTypeFilterProvider.notifier)
@@ -96,7 +96,7 @@ class TransactionsPage extends ConsumerWidget {
                   return t.note.toLowerCase().contains(normalizedQuery);
                 }).toList();
                 if (filtered.isEmpty) {
-                  return const Center(child: Text('No transactions match.'));
+                  return const Center(child: Text('কোনো লেনদেন নেই। + চেপে যোগ করুন।'));
                 }
                 return ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -143,7 +143,7 @@ class TransactionsPage extends ConsumerWidget {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text('সমস্যা: $e')),
             ),
           ),
         ],
@@ -176,11 +176,11 @@ class TransactionsPage extends ConsumerWidget {
   String _labelFor(Transaction t) {
     switch (t.kind) {
       case TxnKind.income:
-        return 'Income';
+        return 'আয়';
       case TxnKind.expense:
-        return 'Expense';
+        return 'খরচ';
       case TxnKind.transfer:
-        return 'Transfer';
+        return 'ট্রান্সফার';
     }
   }
 
@@ -199,7 +199,7 @@ class TransactionsPage extends ConsumerWidget {
     await Clipboard.setData(ClipboardData(text: buf.toString()));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Copied ${all.length} transactions as CSV')),
+        SnackBar(content: Text('${all.length} টি লেনদেন CSV হিসেবে কপি হয়েছে')),
       );
     }
   }
@@ -213,7 +213,7 @@ class TransactionsPage extends ConsumerWidget {
   }) async {
     if (accounts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add an account first (Accounts tab).')),
+        const SnackBar(content: Text('আগে অ্যাকাউন্ট যোগ করুন (অ্যাকাউন্ট ট্যাবে যান)।')),
       );
       return;
     }
@@ -333,15 +333,15 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              _isEdit ? 'Edit transaction' : 'Add transaction',
+              _isEdit ? 'লেনদেন সম্পাদনা' : 'লেনদেন যোগ করুন',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             SegmentedButton<TxnKind>(
               segments: const [
-                ButtonSegment(value: TxnKind.expense, label: Text('Expense')),
-                ButtonSegment(value: TxnKind.income, label: Text('Income')),
-                ButtonSegment(value: TxnKind.transfer, label: Text('Transfer')),
+                ButtonSegment(value: TxnKind.expense, label: Text('খরচ')),
+                ButtonSegment(value: TxnKind.income, label: Text('আয়')),
+                ButtonSegment(value: TxnKind.transfer, label: Text('ট্রান্সফার')),
               ],
               selected: {_kind},
               onSelectionChanged: (s) => setState(() {
@@ -354,8 +354,8 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
               controller: _amountCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
-                labelText: 'Amount (BDT)',
-                hintText: 'e.g. 500 or 500.50',
+                labelText: 'পরিমাণ (৳)',
+                hintText: 'যেমন: 500 বা 500.50',
               ),
             ),
             const SizedBox(height: 12),
@@ -363,7 +363,7 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
               DropdownButtonFormField<String>(
                 initialValue: _fromAccountId,
                 decoration: InputDecoration(
-                  labelText: _kind == TxnKind.transfer ? 'From account' : 'Account',
+                  labelText: _kind == TxnKind.transfer ? 'কোন অ্যাকাউন্ট থেকে' : 'অ্যাকাউন্ট',
                 ),
                 items: widget.accounts
                     .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
@@ -374,7 +374,7 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _toAccountId,
-                decoration: const InputDecoration(labelText: 'To account'),
+                decoration: const InputDecoration(labelText: 'কোন অ্যাকাউন্টে'),
                 items: widget.accounts
                     .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
                     .toList(),
@@ -384,7 +384,7 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
             if (_kind == TxnKind.income) ...[
               DropdownButtonFormField<String>(
                 initialValue: _toAccountId,
-                decoration: const InputDecoration(labelText: 'Account'),
+                decoration: const InputDecoration(labelText: 'অ্যাকাউন্ট'),
                 items: widget.accounts
                     .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
                     .toList(),
@@ -397,7 +397,7 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
                 initialValue: filteredCats.any((c) => c.id == _categoryId)
                     ? _categoryId
                     : (filteredCats.isNotEmpty ? filteredCats.first.id : null),
-                decoration: const InputDecoration(labelText: 'Category'),
+                decoration: const InputDecoration(labelText: 'খাত'),
                 items: filteredCats
                     .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
                     .toList(),
@@ -407,12 +407,12 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _noteCtrl,
-              decoration: const InputDecoration(labelText: 'Note (optional)'),
+              decoration: const InputDecoration(labelText: 'নোট (ঐচ্ছিক)'),
             ),
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Date'),
+              title: const Text('তারিখ'),
               subtitle: Text(_date.toLocal().toString().split(' ').first),
               onTap: () async {
                 final picked = await showDatePicker(
@@ -427,7 +427,7 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => _save(context, ref),
-              child: Text(_isEdit ? 'Update' : 'Save'),
+              child: Text(_isEdit ? 'আপডেট' : 'সেভ'),
             ),
           ],
         ),
@@ -439,27 +439,27 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
     final minor = parseBdtToMinor(_amountCtrl.text);
     if (minor == null || minor <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid amount > 0')),
+        const SnackBar(content: Text('সঠিক পরিমাণ লিখুন (০ এর বেশি)')),
       );
       return;
     }
     if (_kind == TxnKind.transfer) {
       if (_fromAccountId == _toAccountId) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Transfer accounts must differ')),
+          const SnackBar(content: Text('ট্রান্সফারের দুই অ্যাকাউন্ট আলাদা হতে হবে')),
         );
         return;
       }
     }
     if (_kind != TxnKind.income && _fromAccountId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a source account')),
+        const SnackBar(content: Text('উৎস অ্যাকাউন্ট বাছুন')),
       );
       return;
     }
     if (_kind != TxnKind.expense && _toAccountId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a destination account')),
+        const SnackBar(content: Text('গন্তব্য অ্যাকাউন্ট বাছুন')),
       );
       return;
     }
@@ -474,7 +474,7 @@ class _AddTxnSheetState extends ConsumerState<_AddTxnSheet> {
           : (options.isNotEmpty ? options.first.id : null);
       if (effectiveCategory == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Add a category first.')),
+          const SnackBar(content: Text('আগে একটি খাত যোগ করুন।')),
         );
         return;
       }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../data/app_providers.dart';
 import '../../../data/settings_providers.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -10,25 +10,24 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
-    final currency = ref.watch(currencyCodeProvider).valueOrNull ?? 'BDT';
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: const Text('সেটিংস')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          ListTile(
+          const ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Currency'),
-            subtitle: Text('$currency (৳) — fixed in v1'),
+            title: Text('মুদ্রা'),
+            subtitle: Text('৳ (বাংলাদেশি টাকা) — স্থির'),
           ),
           const SizedBox(height: 8),
-          Text('Theme', style: Theme.of(context).textTheme.titleSmall),
+          Text('থিম', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           SegmentedButton<ThemeMode>(
             segments: const [
-              ButtonSegment(value: ThemeMode.system, label: Text('System')),
-              ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-              ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+              ButtonSegment(value: ThemeMode.system, label: Text('সিস্টেম')),
+              ButtonSegment(value: ThemeMode.light, label: Text('লাইট')),
+              ButtonSegment(value: ThemeMode.dark, label: Text('ডার্ক')),
             ],
             selected: {mode},
             onSelectionChanged: (s) {
@@ -38,10 +37,18 @@ class SettingsPage extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 16),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('ব্যবহার গাইড'),
+            subtitle: const Text('কীভাবে অ্যাপ ব্যবহার করবেন — ধাপে ধাপে দেখুন'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/guide'),
+          ),
+          const SizedBox(height: 16),
           const ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text('About'),
-            subtitle: Text('DailyHisab — offline-first personal finance (BDT, integer poisha)'),
+            title: Text('অ্যাপ সম্পর্কে'),
+            subtitle: Text('দৈনিক হিসাব — অফলাইন হিসাব অ্যাপ (৳, পয়সা হিসেবে সংরক্ষণ)'),
           ),
         ],
       ),

@@ -102,3 +102,13 @@ and verification evidence (CI logs, since no local toolchain).
   list before use (dropdown assertions), accounts list empty shows a friendly message, and null
   account ids are rejected with a SnackBar. Verified: analyze clean, 14/14 tests (incl. the full
   UI flow), cargo clippy -D warnings + tests green.
+- 2026-12-01 (Bangla UI + guide): full user-facing UI translated to Bangla (74+ replacements: nav
+  labels, all 7 pages, dialogs, snackbars, hints; app label -> "দৈনিক হিসাব"; account/category
+  kind enums get Bangla display names via helpers; money digits stay Latin like bKash). New
+  first-launch Bangla usage guide (guide_page.dart, 6 steps: add account, add transaction,
+  total balance, monthly budget, analytics, savings) auto-opens once via SharedPreferences
+  flag guide_seen_v1, re-openable from Settings. Icon mystery solved: flutter create does NOT
+  overwrite launcher icons (md5-verified) and shipped assets are the blue ৳ design — the green
+  ৳ on the phone is the launcher icon cache after update-install; app renamed so the new
+  install is identifiable. Verified: analyze clean, 14/14 tests (full UI flow drives the
+  Bangla app incl. guide dismissal), rust clippy -D warnings + tests green.

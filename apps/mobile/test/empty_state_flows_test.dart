@@ -74,46 +74,50 @@ void main() {
     await launchApp(tester);
 
     // Bootstrap seeded defaults: expect no build exception on any tab.
-    expect(find.text('DailyHisab'), findsWidgets);
+    // First launch opens the Bangla guide — dismiss it once.
+    await tester.tap(find.text('শুরু করুন'));
+    await settle(tester);
+
+    expect(find.text('দৈনিক হিসাব'), findsWidgets);
 
     // --- Txns: open add sheet (bootstrap created a Cash account) ---
     await goTab(tester, Icons.swap_horiz);
     await tapAdd(tester);
-    expect(find.text('Add transaction'), findsOneWidget,
+    expect(find.text('লেনদেন যোগ করুন'), findsOneWidget,
         reason: 'sheet must open; a build-phase crash aborts here');
-    await typeInto(tester, 'Amount (BDT)', '250');
-    await tapButton(tester, 'Save');
+    await typeInto(tester, 'পরিমাণ (৳)', '250');
+    await tapButton(tester, 'সেভ');
     expect(find.text('৳250.00'), findsAtLeastNWidgets(1),
         reason: 'saved transaction should appear in the list');
 
     // --- Edit path (tap existing transaction tile) ---
     await tester.tap(find.text('৳250.00').first);
     await settle(tester);
-    expect(find.text('Edit transaction'), findsOneWidget);
-    await tapButton(tester, 'Update');
+    expect(find.text('লেনদেন সম্পাদনা'), findsOneWidget);
+    await tapButton(tester, 'আপডেট');
     await settle(tester);
 
     // --- Accounts: add account ---
     await goTab(tester, Icons.account_balance_wallet_outlined);
     await tapAdd(tester);
-    await typeInto(tester, 'Name', 'bKash');
-    await typeInto(tester, 'Opening balance (BDT)', '1000.5');
-    await tapButton(tester, 'Save');
+    await typeInto(tester, 'নাম', 'bKash');
+    await typeInto(tester, 'প্রাথমিক ব্যালেন্স (৳)', '1000.5');
+    await tapButton(tester, 'সেভ');
     expect(find.text('bKash'), findsAtLeastNWidgets(1));
 
     // --- Categories: add category ---
     await goTab(tester, Icons.category_outlined);
     await tapAdd(tester);
-    await typeInto(tester, 'Name', 'Transport');
-    await tapButton(tester, 'Save');
+    await typeInto(tester, 'নাম', 'Transport');
+    await tapButton(tester, 'সেভ');
     expect(find.text('Transport'), findsAtLeastNWidgets(1));
 
     // --- Budgets: add budget ---
     await goTab(tester, Icons.pie_chart_outline);
     await tapAdd(tester);
-    await typeInto(tester, 'Name', 'Food budget');
-    await typeInto(tester, 'Limit (BDT)', '5000');
-    await tapButton(tester, 'Save');
+    await typeInto(tester, 'নাম', 'Food budget');
+    await typeInto(tester, 'সীমা (৳)', '5000');
+    await tapButton(tester, 'সেভ');
     expect(find.text('Food budget'), findsAtLeastNWidgets(1));
 
     // --- Savings: add goal (navigates via a separate route — exercises the
@@ -122,9 +126,9 @@ void main() {
     await tester.tap(find.byIcon(Icons.savings_outlined));
     await settle(tester);
     await tapAdd(tester);
-    await typeInto(tester, 'Name', 'Emergency fund');
-    await typeInto(tester, 'Target (BDT)', '10000');
-    await tapButton(tester, 'Save');
+    await typeInto(tester, 'নাম', 'Emergency fund');
+    await typeInto(tester, 'লক্ষ্য (৳)', '10000');
+    await tapButton(tester, 'সেভ');
     expect(find.text('Emergency fund'), findsAtLeastNWidgets(1));
 
     // /savings is a separate full-screen route (no shell NavigationBar) —
@@ -137,7 +141,7 @@ void main() {
     await settle(tester);
     await goTab(tester, Icons.settings_outlined);
     await settle(tester);
-    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('সেটিংস'), findsWidgets);
 
     // Close the DB before the framework tears the widget tree down: drift's
     // stream cancellation schedules zero-duration timers (markAsClosed), and

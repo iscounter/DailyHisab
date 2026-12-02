@@ -11,7 +11,7 @@ class CategoriesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cats = ref.watch(categoriesStreamProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Categories')),
+      appBar: AppBar(title: const Text('খাত')),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab-categories',
         onPressed: () => _showAdd(context, ref),
@@ -21,7 +21,7 @@ class CategoriesPage extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return const Center(
-              child: Text('No categories. Tap + to add.'),
+              child: Text('কোনো খাত নেই। + চেপে যোগ করুন।'),
             );
           }
           final income = list.where((c) => c.kind == CategoryKind.income).toList();
@@ -29,13 +29,13 @@ class CategoriesPage extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text('Income', style: Theme.of(context).textTheme.titleSmall),
+              Text('আয়', style: Theme.of(context).textTheme.titleSmall),
               ...income.map((c) => ListTile(
                     title: Text(c.name),
                     leading: const Icon(Icons.south_west),
                   )),
               const SizedBox(height: 16),
-              Text('Expense', style: Theme.of(context).textTheme.titleSmall),
+              Text('খরচ', style: Theme.of(context).textTheme.titleSmall),
               ...expense.map((c) => ListTile(
                     title: Text(c.name),
                     leading: const Icon(Icons.north_east),
@@ -44,7 +44,7 @@ class CategoriesPage extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text('সমস্যা: $e')),
       ),
     );
   }
@@ -58,21 +58,21 @@ class CategoriesPage extends ConsumerWidget {
         return StatefulBuilder(
           builder: (ctx, setS) {
             return AlertDialog(
-              title: const Text('Add category'),
+              title: const Text('খাত যোগ করুন'),
               content: SingleChildScrollView(
                 child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Name'),
+                    decoration: const InputDecoration(labelText: 'নাম'),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<CategoryKind>(
                     initialValue: kind,
                     items: const [
-                      DropdownMenuItem(value: CategoryKind.expense, child: Text('Expense')),
-                      DropdownMenuItem(value: CategoryKind.income, child: Text('Income')),
+                      DropdownMenuItem(value: CategoryKind.expense, child: Text('খরচ')),
+                      DropdownMenuItem(value: CategoryKind.income, child: Text('আয়')),
                     ],
                     onChanged: (v) => setS(() => kind = v ?? CategoryKind.expense),
                   ),
@@ -82,7 +82,7 @@ class CategoriesPage extends ConsumerWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
+                  child: const Text('বাতিল'),
                 ),
                 FilledButton(
                   onPressed: () async {
@@ -91,7 +91,7 @@ class CategoriesPage extends ConsumerWidget {
                     await ref.read(categoriesRepositoryProvider).create(name: n, kind: kind);
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
-                  child: const Text('Save'),
+                  child: const Text('সেভ'),
                 ),
               ],
             );

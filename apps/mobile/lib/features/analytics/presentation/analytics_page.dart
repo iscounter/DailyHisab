@@ -13,7 +13,7 @@ class AnalyticsPage extends ConsumerWidget {
     final summary = ref.watch(monthSummaryProvider);
     final byCategory = ref.watch(monthExpenseByCategoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Analytics')),
+      appBar: AppBar(title: const Text('বিশ্লেষণ')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -25,7 +25,7 @@ class AnalyticsPage extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('This month', style: Theme.of(context).textTheme.titleMedium),
+                  Text('এই মাস', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 16),
                   SizedBox(
                     height: 240,
@@ -43,7 +43,7 @@ class AnalyticsPage extends ConsumerWidget {
                               showTitles: true,
                               getTitlesWidget: (v, _) => Padding(
                                 padding: const EdgeInsets.only(top: 8),
-                                child: Text(v == 0 ? 'Income' : 'Expense'),
+                                child: Text(v == 0 ? 'আয়' : 'খরচ'),
                               ),
                             ),
                           ),
@@ -58,13 +58,13 @@ class AnalyticsPage extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Card(
                     child: ListTile(
-                      title: const Text('Income'),
+                      title: const Text('আয়'),
                       trailing: Text(formatBdtMinor(s.incomeMinor)),
                     ),
                   ),
                   Card(
                     child: ListTile(
-                      title: const Text('Expense'),
+                      title: const Text('খরচ'),
                       trailing: Text(formatBdtMinor(s.expenseMinor)),
                     ),
                   ),
@@ -72,10 +72,10 @@ class AnalyticsPage extends ConsumerWidget {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Text('Error: $e'),
+            error: (e, _) => Text('সমস্যা: $e'),
           ),
           const SizedBox(height: 24),
-          Text('Spending by category', style: Theme.of(context).textTheme.titleMedium),
+          Text('খাত অনুযায়ী খরচ', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           byCategory.when(
             data: (list) {
@@ -83,7 +83,7 @@ class AnalyticsPage extends ConsumerWidget {
                 return const Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No expenses this month.'),
+                    child: Text('এই মাসে কোনো খরচ নেই।'),
                   ),
                 );
               }
@@ -124,7 +124,7 @@ class AnalyticsPage extends ConsumerWidget {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, _) => Text('Error: $err'),
+            error: (err, _) => Text('সমস্যা: $err'),
           ),
         ],
       ),

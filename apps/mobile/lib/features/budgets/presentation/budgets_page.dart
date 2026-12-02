@@ -20,7 +20,7 @@ class BudgetsPage extends ConsumerWidget {
     final my = _currentMonthYear();
     final spent = ref.watch(monthSpentProvider).valueOrNull ?? 0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Budgets')),
+      appBar: AppBar(title: const Text('বাজেট')),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab-budgets',
         onPressed: () => _addBudget(context, ref, db, my),
@@ -37,7 +37,7 @@ class BudgetsPage extends ConsumerWidget {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('No budgets for this month. Tap + to add.'),
+                child: Text('এই মাসের বাজেট নেই। + চেপে যোগ করুন।'),
               ),
             );
           }
@@ -66,10 +66,10 @@ class BudgetsPage extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      Text('Limit ${formatBdtMinor(b.limitMinor)}'),
+                      Text('সীমা ${formatBdtMinor(b.limitMinor)}'),
                       const SizedBox(height: 4),
                       Text(
-                        'Spent ${formatBdtMinor(spent)} of ${formatBdtMinor(b.limitMinor)}',
+                        'খরচ ${formatBdtMinor(spent)} / সীমা ${formatBdtMinor(b.limitMinor)}',
                         style: TextStyle(color: over ? Theme.of(context).colorScheme.error : null),
                       ),
                       const SizedBox(height: 8),
@@ -93,25 +93,25 @@ class BudgetsPage extends ConsumerWidget {
   }
 
   Future<void> _addBudget(BuildContext context, WidgetRef ref, AppDatabase db, int my) async {
-    final nameCtrl = TextEditingController(text: 'Monthly budget');
+    final nameCtrl = TextEditingController(text: 'মাসিক বাজেট');
     final limitCtrl = TextEditingController();
     await showDialog<void>(
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('Add budget'),
+          title: const Text('বাজেট যোগ করুন'),
           content: SingleChildScrollView(
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: const InputDecoration(labelText: 'নাম'),
               ),
               TextField(
                 controller: limitCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Limit (BDT)'),
+                decoration: const InputDecoration(labelText: 'সীমা (৳)'),
               ),
             ],
             ),
@@ -119,21 +119,21 @@ class BudgetsPage extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: const Text('বাতিল'),
             ),
             FilledButton(
               onPressed: () async {
                 final limitMinor = parseBdtToMinor(limitCtrl.text);
                 if (limitMinor == null || limitMinor <= 0) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Enter a valid limit > 0')),
+                    const SnackBar(content: Text('সঠিক সীমা লিখুন (০ এর বেশি)')),
                   );
                   return;
                 }
                 await db.into(db.budgets).insert(
                       BudgetsCompanion.insert(
                         id: DateTime.now().microsecondsSinceEpoch.toString(),
-                        name: nameCtrl.text.trim().isEmpty ? 'Budget' : nameCtrl.text.trim(),
+                        name: nameCtrl.text.trim().isEmpty ? 'বাজেট' : nameCtrl.text.trim(),
                         monthYear: my,
                         limitMinor: limitMinor,
                         createdAt: DateTime.now(),
@@ -142,7 +142,7 @@ class BudgetsPage extends ConsumerWidget {
                 ref.invalidate(monthSpentProvider);
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Save'),
+              child: const Text('সেভ'),
             ),
           ],
         );

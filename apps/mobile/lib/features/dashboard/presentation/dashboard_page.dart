@@ -5,12 +5,32 @@ import 'package:go_router/go_router.dart';
 import '../../../data/app_providers.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/drift/app_database.dart';
+import '../../../data/settings_providers.dart';
 
-class DashboardPage extends ConsumerWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  @override
+  void initState() {
+    super.initState();
+    // First launch: open the Bangla usage guide once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybeOpenGuide();
+    });
+  }
+
+  Future<void> _maybeOpenGuide() async {
+    final seen = await isGuideSeen();
+    if (!seen && mounted) context.push('/guide');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final summary = ref.watch(monthSummaryProvider);
     final totalBalance = ref.watch(totalBalanceProvider);
     final recent = ref.watch(recentTransactionsProvider);
@@ -18,15 +38,15 @@ class DashboardPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('DailyHisab'),
+        title: const Text('দৈনিক হিসাব'),
         actions: [
           IconButton(
-            tooltip: 'Savings goals',
+            tooltip: 'সঞ্চয়',
             onPressed: () => context.push('/savings'),
             icon: const Icon(Icons.savings_outlined),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: 'সেটিংস',
             onPressed: () => context.go('/settings'),
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -36,7 +56,7 @@ class DashboardPage extends ConsumerWidget {
         heroTag: 'fab-dashboard',
         onPressed: () => context.go('/transactions'),
         icon: const Icon(Icons.add),
-        label: const Text('Add'),
+        label: const Text('যোগ করুন'),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -51,33 +71,33 @@ class DashboardPage extends ConsumerWidget {
             const SizedBox(height: 12),
             _SummaryCard(summary: summary),
             const SizedBox(height: 16),
-            Text('This month', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+            Text('এই মাস', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             accounts.when(
-              data: (list) => Text('${list.length} account(s)', style: Theme.of(context).textTheme.bodyMedium),
+              data: (list) => Text('${list.length} টি অ্যাকাউন্ট', style: Theme.of(context).textTheme.bodyMedium),
               loading: () => const LinearProgressIndicator(),
-              error: (e, _) => Text('Accounts error: $e'),
+              error: (e, _) => Text('অ্যাকাউন্ট সমস্যা: $e'),
             ),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Recent transactions', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                TextButton(onPressed: () => context.go('/transactions'), child: const Text('See all')),
+                Text('সাম্প্রতিক লেনদেন', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                TextButton(onPressed: () => context.go('/transactions'), child: const Text('সব দেখুন')),
               ],
             ),
             const SizedBox(height: 8),
             recent.when(
               data: (items) {
                 if (items.isEmpty) {
-                  return const Card(child: Padding(padding: EdgeInsets.all(24), child: Text('No transactions yet. Tap + to add from Transactions.')));
+                  return const Card(child: Padding(padding: EdgeInsets.all(24), child: Text('এখনো কোনো লেনদেন নেই। নিচের "লেনদেন" ট্যাবে + চেপে যোগ করুন।')));
                 }
                 return Column(
                   children: items.take(8).map((t) => _TxnTile(txn: t)).toList(),
                 );
               },
               loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
-              error: (e, _) => Text('Error: $e'),
+              error: (e, _) => Text('সমস্যা: $e'),
             ),
           ],
         ),
@@ -102,7 +122,7 @@ class _TotalBalanceCard extends StatelessWidget {
           data: (v) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Total balance', style: TextStyle(color: cs.onPrimary.withValues(alpha: 0.85))),
+              Text('মোট ব্যালেন্স', style: TextStyle(color: cs.onPrimary.withValues(alpha: 0.85))),
               const SizedBox(height: 6),
               Text(
                 formatBdtMinor(v),
@@ -114,7 +134,7 @@ class _TotalBalanceCard extends StatelessWidget {
             ],
           ),
           loading: () => const SizedBox(height: 72, child: Center(child: CircularProgressIndicator())),
-          error: (e, _) => Text('Failed to load balance: $e'),
+          error: (e, _) => Text('ব্যালেন্স লোড করা যায়নি: $e'),
         ),
       ),
     );
@@ -139,21 +159,21 @@ class _SummaryCard extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Net this month', style: TextStyle(color: cs.onPrimaryContainer.withValues(alpha: 0.85))),
+                Text('এই মাসে সঞ্চয়', style: TextStyle(color: cs.onPrimaryContainer.withValues(alpha: 0.85))),
                 const SizedBox(height: 6),
                 Text(formatBdtMinor(balance), style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: cs.onPrimaryContainer, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(child: _mini(context, 'Income', s.incomeMinor, cs.onPrimaryContainer)),
-                    Expanded(child: _mini(context, 'Expense', s.expenseMinor, cs.onPrimaryContainer)),
+                    Expanded(child: _mini(context, 'আয়', s.incomeMinor, cs.onPrimaryContainer)),
+                    Expanded(child: _mini(context, 'খরচ', s.expenseMinor, cs.onPrimaryContainer)),
                   ],
                 ),
               ],
             );
           },
           loading: () => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
-          error: (e, _) => Text('Failed to load summary: $e'),
+          error: (e, _) => Text('সারসংক্ষেপ লোড করা যায়নি: $e'),
         ),
       ),
     );
@@ -195,7 +215,7 @@ class _TxnTile extends ConsumerWidget {
         title: Text(formatBdtMinor(txn.amountMinor), style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(
           txn.note.isEmpty
-              ? (isIncome ? 'Income' : (isTransfer ? 'Transfer' : 'Expense'))
+              ? (isIncome ? 'আয়' : (isTransfer ? 'ট্রান্সফার' : 'খরচ'))
               : txn.note,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

@@ -12,7 +12,7 @@ class SavingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final goals = ref.watch(savingsGoalsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Savings Goals')),
+      appBar: AppBar(title: const Text('সঞ্চয়ের লক্ষ্য')),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab-savings',
         onPressed: () => _addGoal(context, ref),
@@ -24,7 +24,7 @@ class SavingsPage extends ConsumerWidget {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('No savings goals yet. Tap + to create one.'),
+                child: Text('কোনো সঞ্চয়ের লক্ষ্য নেই। + চেপে তৈরি করুন।'),
               ),
             );
           }
@@ -60,7 +60,7 @@ class SavingsPage extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      Text('${formatBdtMinor(g.savedMinor)} of ${formatBdtMinor(g.targetMinor)}'),
+                      Text('${formatBdtMinor(g.savedMinor)} / ${formatBdtMinor(g.targetMinor)}'),
                       const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
@@ -82,7 +82,7 @@ class SavingsPage extends ConsumerWidget {
                           TextButton.icon(
                             onPressed: () => _addMoney(context, ref, g),
                             icon: const Icon(Icons.add, size: 18),
-                            label: const Text('Add money'),
+                            label: const Text('টাকা যোগ করুন'),
                           ),
                         ],
                       ),
@@ -94,7 +94,7 @@ class SavingsPage extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text('সমস্যা: $e')),
       ),
     );
   }
@@ -106,19 +106,19 @@ class SavingsPage extends ConsumerWidget {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('New savings goal'),
+          title: const Text('নতুন সঞ্চয়ের লক্ষ্য'),
           content: SingleChildScrollView(
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: const InputDecoration(labelText: 'নাম'),
               ),
               TextField(
                 controller: targetCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Target (BDT)'),
+                decoration: const InputDecoration(labelText: 'লক্ষ্য (৳)'),
               ),
             ],
             ),
@@ -126,7 +126,7 @@ class SavingsPage extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: const Text('বাতিল'),
             ),
             FilledButton(
               onPressed: () async {
@@ -134,7 +134,7 @@ class SavingsPage extends ConsumerWidget {
                 final target = parseBdtToMinor(targetCtrl.text);
                 if (name.isEmpty || target == null || target <= 0) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Enter a name and valid target')),
+                    const SnackBar(content: Text('নাম ও সঠিক লক্ষ্য লিখুন')),
                   );
                   return;
                 }
@@ -143,7 +143,7 @@ class SavingsPage extends ConsumerWidget {
                     .create(name: name, targetMinor: target);
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Save'),
+              child: const Text('সেভ'),
             ),
           ],
         );
@@ -158,23 +158,23 @@ class SavingsPage extends ConsumerWidget {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('Add to savings'),
+          title: const Text('সঞ্চয়ে যোগ করুন'),
           content: TextField(
             controller: ctrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Amount (BDT)'),
+            decoration: const InputDecoration(labelText: 'পরিমাণ (৳)'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: const Text('বাতিল'),
             ),
             FilledButton(
               onPressed: () async {
                 final amount = parseBdtToMinor(ctrl.text);
                 if (amount == null || amount <= 0) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Enter a valid amount > 0')),
+                    const SnackBar(content: Text('সঠিক পরিমাণ লিখুন (০ এর বেশি)')),
                   );
                   return;
                 }
@@ -183,7 +183,7 @@ class SavingsPage extends ConsumerWidget {
                     .addToSaved(goal.id, amount);
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Add'),
+              child: const Text('যোগ করুন'),
             ),
           ],
         );
