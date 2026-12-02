@@ -1,12 +1,4 @@
 {
   "@@locale": "bn",
-  "appTitle": "ডেইলিহিসাব",
-  "todayBalance": "আজকের ব্যালেন্স",
-  "income": "আয়",
-  "expense": "ব্যয়",
-  "accounts": "অ্যাকাউন্টস",
-  "budgets": "বাজেট",
-  "savingsGoals": "সঞ্চয়ের লক্ষ্য",
-  "settings": "সেটিংস",
-  "addTransaction": "লেনদেন যোগ করুন"
+  "appTitle": "দৈনিক হিসাব"
 }

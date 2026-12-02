@@ -30,7 +30,13 @@ dev_dependencies:
   drift_dev: ^2.21.0
 
 flutter:
+  generate: true
   uses-material-design: true
+
+  fonts:
+    - family: Noto Sans Bengali
+      fonts:
+        - asset: assets/fonts/NotoSansBengali.ttf
 
 dependency_overrides:
   # The 2.3.1+/2.5.5+ android platform packages switched to JNI-based bindings,

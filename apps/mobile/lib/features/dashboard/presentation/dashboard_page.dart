@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/app_providers.dart';
 import '../../../core/utils/money.dart';
-import '../../../data/drift/app_database.dart';
 import '../../../data/settings_providers.dart';
+import '../../../data/drift/app_database.dart';
 
 class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
@@ -53,7 +53,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-dashboard',
         onPressed: () => context.go('/transactions'),
         icon: const Icon(Icons.add),
         label: const Text('যোগ করুন'),
@@ -90,7 +89,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             recent.when(
               data: (items) {
                 if (items.isEmpty) {
-                  return const Card(child: Padding(padding: EdgeInsets.all(24), child: Text('এখনো কোনো লেনদেন নেই। নিচের "লেনদেন" ট্যাবে + চেপে যোগ করুন।')));
+                  return const Card(child: Padding(padding: EdgeInsets.all(24), child: Text('কোনো লেনদেন নেই। লেনদেন ট্যাব থেকে + চেপে যোগ করুন।')));
                 }
                 return Column(
                   children: items.take(8).map((t) => _TxnTile(txn: t)).toList(),

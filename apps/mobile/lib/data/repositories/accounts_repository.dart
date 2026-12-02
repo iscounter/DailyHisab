@@ -19,6 +19,18 @@ class AccountsRepository {
         ..orderBy([(t) => OrderingTerm.asc(t.name)]))
       .get();
 
+  /// Every account including archived ones (used by backup/restore so an
+  /// export captures archived accounts too).
+  Future<List<Account>> getAllIncludingArchived() =>
+      (_db.select(_db.accounts)..orderBy([(t) => OrderingTerm.asc(t.name)]))
+          .get();
+
+  /// Live stream of archived accounts (archive section of the accounts page).
+  Stream<List<Account>> watchArchived() => (_db.select(_db.accounts)
+        ..where((t) => t.isArchived.equals(true))
+        ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+      .watch();
+
   Future<void> create({
     required String name,
     required AccountKind kind,
@@ -44,6 +56,12 @@ class AccountsRepository {
   Future<void> archive(String id) async {
     await (_db.update(_db.accounts)..where((t) => t.id.equals(id))).write(
       const AccountsCompanion(isArchived: Value(true)),
+    );
+  }
+
+  Future<void> unarchive(String id) async {
+    await (_db.update(_db.accounts)..where((t) => t.id.equals(id))).write(
+      const AccountsCompanion(isArchived: Value(false)),
     );
   }
 }

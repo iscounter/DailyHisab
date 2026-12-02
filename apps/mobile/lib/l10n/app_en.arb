@@ -1,21 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "DailyHisab",
-  "@appTitle": { "description": "App name shown in the launcher and home toolbar" },
-  "todayBalance": "Today's balance",
-  "@todayBalance": { "description": "Heading for the net balance card" },
-  "income": "Income",
-  "@income": { "description": "Income label on cards and charts" },
-  "expense": "Expense",
-  "@expense": { "description": "Expense label on cards and charts" },
-  "accounts": "Accounts",
-  "@accounts": { "description": "Accounts section title" },
-  "budgets": "Budgets",
-  "@budgets": { "description": "Budgets section title" },
-  "savingsGoals": "Savings goals",
-  "@savingsGoals": { "description": "Savings goals section title" },
-  "settings": "Settings",
-  "@settings": { "description": "Settings screen title" },
-  "addTransaction": "Add transaction",
-  "@addTransaction": { "description": "FAB tooltip / new transaction dialog title" }
+  "@appTitle": {
+    "description": "The application title"
+  }
 }

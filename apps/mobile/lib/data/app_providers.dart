@@ -24,6 +24,12 @@ final accountsStreamProvider = StreamProvider<List<Account>>((ref) {
   return ref.watch(accountsRepositoryProvider).watchAll();
 });
 
+/// Accounts hidden via archive. They keep their transactions and history but
+/// are excluded from the active list and from balance totals.
+final archivedAccountsStreamProvider = StreamProvider<List<Account>>((ref) {
+  return ref.watch(accountsRepositoryProvider).watchArchived();
+});
+
 final categoriesStreamProvider = StreamProvider<List<Category>>((ref) {
   return ref.watch(categoriesRepositoryProvider).watchAll();
 });
