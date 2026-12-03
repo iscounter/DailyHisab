@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../data/app_providers.dart';
 import '../../../core/utils/money.dart';
@@ -13,10 +14,37 @@ class AnalyticsPage extends ConsumerWidget {
     final summary = ref.watch(monthSummaryProvider);
     final byCategory = ref.watch(monthExpenseByCategoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('বিশ্লেষণ')),
+      appBar: AppBar(title: const Text('রিপোর্ট')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Quick access to budgets & savings so they stay one tap from the
+          // report tab (the old app hid them behind separate tabs).
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => context.push('/budgets'),
+                      icon: const Icon(Icons.savings_outlined, size: 18),
+                      label: const Text('বাজেট'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => context.push('/savings'),
+                      icon: const Icon(Icons.flag_outlined, size: 18),
+                      label: const Text('সঞ্চয়'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           summary.when(
             data: (s) {
               final inc = s.incomeMinor / 100;

@@ -2,8 +2,9 @@
 // empty database. Any build-phase exception (the user's "red screen") fails
 // the test with the actual stack trace.
 //
-// Note: tabs are navigated by ICON — at the 800x600 test viewport the
-// NavigationBar cannot fit all seven text labels.
+// Nav layout (v6): 4 tabs — হোম / লেনদেন / রিপোর্ট / সেটিংস. Accounts and
+// categories live under Settings; budgets under the Report tab; savings
+// behind the home app-bar icon.
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,31 +98,42 @@ void main() {
     await tapButton(tester, 'আপডেট');
     await settle(tester);
 
-    // --- Accounts: add account ---
-    await goTab(tester, Icons.account_balance_wallet_outlined);
+    // --- Settings: accounts management → add account ---
+    await goTab(tester, Icons.settings_outlined);
+    await tester.tap(find.text('অ্যাকাউন্ট ম্যানেজমেন্ট'));
+    await settle(tester);
     await tapAdd(tester);
     await typeInto(tester, 'নাম', 'bKash');
     await typeInto(tester, 'প্রাথমিক ব্যালেন্স (৳)', '1000.5');
     await tapButton(tester, 'সেভ');
     expect(find.text('bKash'), findsAtLeastNWidgets(1));
+    await tester.pageBack();
+    await settle(tester);
 
-    // --- Categories: add category ---
-    await goTab(tester, Icons.category_outlined);
+    // --- Settings: categories management → add category ---
+    await tester.tap(find.text('খাত ম্যানেজমেন্ট'));
+    await settle(tester);
     await tapAdd(tester);
     await typeInto(tester, 'নাম', 'Transport');
     await tapButton(tester, 'সেভ');
     expect(find.text('Transport'), findsAtLeastNWidgets(1));
+    await tester.pageBack();
+    await settle(tester);
 
-    // --- Budgets: add budget ---
+    // --- Report tab: budgets quick-access → add budget ---
     await goTab(tester, Icons.pie_chart_outline);
+    await tapButton(tester, 'বাজেট');
+    await settle(tester);
     await tapAdd(tester);
     await typeInto(tester, 'নাম', 'Food budget');
     await typeInto(tester, 'সীমা (৳)', '5000');
     await tapButton(tester, 'সেভ');
     expect(find.text('Food budget'), findsAtLeastNWidgets(1));
+    await tester.pageBack();
+    await settle(tester);
 
-    // --- Savings: add goal (navigates via a separate route — exercises the
-    // page-transition heroes) ---
+    // --- Savings: add goal (separate route — exercises the page-transition
+    // heroes) ---
     await goTab(tester, Icons.dashboard_outlined);
     await tester.tap(find.byIcon(Icons.savings_outlined));
     await settle(tester);
@@ -136,8 +148,8 @@ void main() {
     await tester.pageBack();
     await settle(tester);
 
-    // --- Analytics + Settings render without exception ---
-    await goTab(tester, Icons.insights_outlined);
+    // --- Report + Settings render without exception ---
+    await goTab(tester, Icons.pie_chart_outline);
     await settle(tester);
     await goTab(tester, Icons.settings_outlined);
     await settle(tester);

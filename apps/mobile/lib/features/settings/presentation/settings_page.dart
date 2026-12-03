@@ -15,6 +15,23 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: const Text('অ্যাকাউন্ট ম্যানেজমেন্ট'),
+            subtitle: const Text('অ্যাকাউন্ট যোগ / সংরক্ষণাগার / ফিরিয়ে আনা'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/accounts'),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.category_outlined),
+            title: const Text('খাত ম্যানেজমেন্ট'),
+            subtitle: const Text('আয় / খরচের খাত যোগ ও বদল'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/categories'),
+          ),
+          const Divider(height: 24),
           const ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text('মুদ্রা'),

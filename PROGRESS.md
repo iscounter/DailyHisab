@@ -43,3 +43,20 @@ flutter build apk --debug            # 全架构；或 --target-platform android
 ```
 注意（仅本地/受限环境）：
 - 若用 Gradle 9.5 + 老插件报 instrumentation-hierarchy.bin 错，可在 gradle.properties 临时加 `org.gradle.internal.instrumentation.agent=none`，并把 pub-cache 中 sqlite3_flutter_libs/android/build.gradle 的 `classpath AGP 8.7.3` 升到与主工程一致（如 9.x）——本仓库 zip 未包含这两处改动。
+
+
+## v6 (简化版) — 2026-12-02
+
+### 界面简化：7 个底部标签 → 4 个
+- হোম / লেনদেন / রিপোর্ট / সেটিংস。
+- 账户与分类管理移入 设置页（অ্যাকাউন্ট ম্যানেজমেন্ট / খাত ম্যানেজমেন্ট 入口）。
+- 预算与储蓄在 রিপোর্ট 页顶部一键直达。
+- 所有路由保留，功能一个不少，只是入口更清楚。
+
+### 图标问题（"绿色图标又回来了"）
+- 本仓库内全部启动器资产逐像素验证：mipmap 5 个密度的 ic_launcher / ic_launcher_round 均为品牌蓝 #1E88E5，前景图形为白色，自适应背景色 #1E88E5 —— **没有绿色残留**。
+- 你看到绿色说明手机上装的还是旧 APK（或启动器缓存了旧图标）。请安装新 APK；若已装仍显示旧图标，重启一下桌面（launcher）即可刷新缓存。
+
+### 本地 APK 未产出（沙箱资源上限）
+- 本环境 ~2GB 可用内存 / 10GB 磁盘；sdkmanager 下载 platforms;android-35 反复被截断（android.jar 缺失）导致 Gradle 依赖解析失败。CI（硬件正常）不受影响。
+- 正常机器构建：`cd apps/mobile && flutter build apk --debug`
